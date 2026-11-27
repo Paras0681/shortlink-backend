@@ -11,11 +11,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
+def env_int(name, default):
+    return int(os.environ.get(name, default))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -121,3 +123,14 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+#CODE LENGTH
+SHORT_CODE_LENGTH = env_int('SHORT_CODE_LENGTH', 7)
+
+#REDIS (CACHING)
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+CACHE_TTL = env_int("CACHE_TTL_SECONDS", 3600)  # code -> url
+NEGATIVE_CACHE_TTL = env_int("NEGATIVE_CACHE_TTL_SECONDS", 60)  # unknown codes
+ANALYTICS_CACHE_TTL = env_int("ANALYTICS_CACHE_TTL_SECONDS", 30)
+CLICK_QUEUE_KEY = "clicks:queue"
+CLICK_FLUSH_BATCH = env_int("CLICK_FLUSH_BATCH", 500)

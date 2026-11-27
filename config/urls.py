@@ -15,8 +15,12 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
+from shortlink import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("health", views.health),
+    path("api/shortlink", views.create_shortlink),
+    re_path(r"^(?P<code>[A-Za-z0-9]{4,16})$", views.redirect_to_original), 
+
 ]
