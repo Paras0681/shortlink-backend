@@ -7,9 +7,9 @@ from rest_framework import serializers, status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from . import cache
+from . import cache, clicks
 from .models import Shortlink
-# from .ratelimit import client_ip
+from .ratelimit import client_ip
 
 class ShortlinkSerialier(serializers.Serializer):
     url = serializers.URLField(max_length=2048)
@@ -40,10 +40,43 @@ def redirect_to_original(request, code):
         return Response({'detail': 'not found'}, status=status.HTTP_404_NOT_FOUND)
     if request.method == 'GET':
         pass
-        # clicks.record_click(
-        #     code,
-        #     client_ip(request),
-        #     request.META.get("HTTP_USER_AGENT", ""),
-        #     request.META.get("HTTP_REFERER", ""),
-        # )
+        clicks.record_click(
+            code,
+            client_ip(request),
+            request.META.get("HTTP_USER_AGENT", ""),
+            request.META.get("HTTP_REFERER", ""),
+        )
     return HttpResponseRedirect(url)
+
+def _build_analytics(obj):
+    qs = obj.clicks
+    daily = (
+        qs.annotate(date=TruncDate("clicked_at"))
+        .values("date")
+        .annotate(count=Count("id"))
+        .order_by("date")
+    )
+    top_referrers = (
+        qs.exclude(referrer="")
+        .values("referrer")
+        .annotate(count=Count("id"))
+        .order_by("-count")[:5]
+    )
+    return {
+        "code": obj.code,
+        "original_url": obj.original_url,
+        "created_at": obj.created_at.isoformat(),
+        "total_clicks": qs.count(),
+        "clicks_per_day": [{"date": row["date"].isoformat(), "count": row["count"]} for row in daily],
+        "top_referrers": list(top_referrers),
+    }
+
+
+@api_view(["GET"])
+def analytics(request, code):
+    payload = cache.get_cached_analytics(code)
+    if payload is None:
+        obj = get_object_or_404(Shortlink, code=code)
+        payload = _build_analytics(obj)
+        cache.set_cached_analytics(code, payload)
+    return Response(payload)

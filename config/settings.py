@@ -73,14 +73,25 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if os.environ.get("POSTGRES_HOST"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "shortener"),
+            "USER": os.environ.get("POSTGRES_USER", "shortener"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "shortener"),
+            "HOST": os.environ["POSTGRES_HOST"],
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -124,7 +135,7 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-#CODE LENGTH
+#SHORTENER CODE LENGTH
 SHORT_CODE_LENGTH = env_int('SHORT_CODE_LENGTH', 7)
 
 #REDIS (CACHING)
@@ -134,3 +145,19 @@ NEGATIVE_CACHE_TTL = env_int("NEGATIVE_CACHE_TTL_SECONDS", 60)  # unknown codes
 ANALYTICS_CACHE_TTL = env_int("ANALYTICS_CACHE_TTL_SECONDS", 30)
 CLICK_QUEUE_KEY = "clicks:queue"
 CLICK_FLUSH_BATCH = env_int("CLICK_FLUSH_BATCH", 500)
+
+
+REST_FRAMEWORK = {
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": [],
+    "UNAUTHENTICATED_USER": None,
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"shortener": {"handlers": ["console"], "level": "INFO"}},
+}
