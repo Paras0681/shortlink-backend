@@ -73,8 +73,10 @@ def set_cached_analytics(code, payload):
 
 def invalidate_analytics(codes):
     keys = [_analytics_key(c) for c in codes]
+    if not keys:
+        return
     try:
         r = redis_client.get_redis()
-        r.delete(**keys)
+        r.delete(*keys)
     except redis.RedisError:
         logger.warning("Redis unavailable; analytics cache will expire by TTL")

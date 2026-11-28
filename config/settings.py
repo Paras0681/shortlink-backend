@@ -146,6 +146,7 @@ ANALYTICS_CACHE_TTL = env_int("ANALYTICS_CACHE_TTL_SECONDS", 30)
 CLICK_QUEUE_KEY = "clicks:queue"
 CLICK_FLUSH_BATCH = env_int("CLICK_FLUSH_BATCH", 500)
 
+TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "0") == "1"
 
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],

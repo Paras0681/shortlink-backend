@@ -8,7 +8,7 @@ from django.utils import timezone
 
 ALPHABET = string.digits + string.ascii_lowercase + string.ascii_uppercase
 
-def generate_code():
+def generate_code(length=None):
     length = length or settings.SHORT_CODE_LENGTH
     return ''.join(secrets.choice(ALPHABET) for _ in range(length))
 

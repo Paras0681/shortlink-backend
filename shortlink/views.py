@@ -14,6 +14,7 @@ from .ratelimit import client_ip
 class ShortlinkSerialier(serializers.Serializer):
     url = serializers.URLField(max_length=2048)
 
+@api_view(['GET'])
 @require_safe
 def health(request):
     return Response({'status': 'ok'}, status=status.HTTP_200_OK)
@@ -30,7 +31,8 @@ def create_shortlink(request):
         'code': obj.code,
         'shortlink': request.build_absolute_uri(f"/{obj.code}"),
         'original_url': obj.original_url    
-        }
+        },
+        status=status.HTTP_201_CREATED
     )
 
 @require_safe

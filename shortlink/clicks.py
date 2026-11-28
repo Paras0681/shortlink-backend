@@ -19,7 +19,7 @@ def clean_ip(value):
     except ValueError:
         return None
 
-def record_clicks(code, ip, user_agent, referrer):
+def record_click(code, ip, user_agent, referrer):
     event = {
         "code": code,
         "ip": clean_ip(ip),
@@ -35,10 +35,10 @@ def record_clicks(code, ip, user_agent, referrer):
 
 def _write_events(events):
     codes = {e["code"] for e in events}
-    ids = dict(Shortlink.objects.filter(codes__in=codes).values_list("code", "id"))
+    ids = dict(Shortlink.objects.filter(code__in=codes).values_list("code", "id"))
     rows = [
         Click(
-            short_url_id=ids[e["code"]],
+            shortlink_id=ids[e["code"]],
             ip_address=e["ip"],
             user_agent=e["ua"],
             referrer=e["ref"],
