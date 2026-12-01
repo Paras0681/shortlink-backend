@@ -140,6 +140,13 @@ SHORT_CODE_LENGTH = env_int('SHORT_CODE_LENGTH', 7)
 
 #REDIS (CACHING)
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1"),
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    }
+}
 CACHE_TTL = env_int("CACHE_TTL_SECONDS", 3600)  # code -> url
 NEGATIVE_CACHE_TTL = env_int("NEGATIVE_CACHE_TTL_SECONDS", 60)  # unknown codes
 ANALYTICS_CACHE_TTL = env_int("ANALYTICS_CACHE_TTL_SECONDS", 30)
