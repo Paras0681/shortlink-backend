@@ -27,3 +27,24 @@ class CreateTests(RedisTestCase):
         self.assertEqual(resp.status_code, 400)
 
 
+class RedirectTests(RedisTestCase):
+    def test_redirects_with_302(self):
+        obj = self.make_code("https://www.youtube.com/")
+        resp = self.client.get(f"/{obj.code}")
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(resp["Location"], "https://www.youtube.com/")
+
+    def test_unknown_code(self):
+        resp = self.client.get("doesnotexist")
+        self.assertEqual(resp.status_code, 404)
+
+
+class AnalyticsTests(RedisTestCase):
+    def test_new_url_has_zero_clicks(self):
+        obj = self.make_code()
+        resp = self.client.get(f"/api/analytics/{obj.code}")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertEqual(body["total_clicks"], 0)
+        self.assertEqual(body["clicks_per_day"], [])
+        self.assertEqual(body["top_referrers"], [])
