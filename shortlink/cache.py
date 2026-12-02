@@ -36,7 +36,7 @@ def get_original_url(code):
     url = _db_lookup(code)
     try:
         if url is None:
-            r.setex(key, settings.CACHE_TTL, NEGATIVE)
+            r.setex(key, settings.NEGATIVE_CACHE_TTL, NEGATIVE)
         else:
             r.setex(key,settings.CACHE_TTL, url)
     except redis.RedisError:

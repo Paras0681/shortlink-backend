@@ -35,6 +35,7 @@ def create_shortlink(request):
         status=status.HTTP_201_CREATED
     )
 
+@api_view(['GET'])
 @require_safe
 def redirect_to_original(request, code):
     url = cache.get_original_url(code)
