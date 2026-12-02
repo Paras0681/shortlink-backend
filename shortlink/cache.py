@@ -15,7 +15,7 @@ def _url_key(code):
     return f"url:{code}"
 
 def _analytics_key(code):
-    return f"analytics: {code}"
+    return f"analytics:{code}"
 
 def _db_lookup(code):
     return Shortlink.objects.filter(code=code).values_list('original_url', flat=True).first()
