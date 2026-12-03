@@ -50,6 +50,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "shortlink.middleware.InstanceHeaderMiddleware",
+    "shortlink.middleware.RateLimitMiddleware",
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -153,6 +155,13 @@ ANALYTICS_CACHE_TTL = env_int("ANALYTICS_CACHE_TTL_SECONDS", 30)
 CLICK_QUEUE_KEY = "clicks:queue"
 CLICK_FLUSH_BATCH = env_int("CLICK_FLUSH_BATCH", 500)
 
+#RATE LIMITING
+RATE_LIMIT_ENABLED = os.environ.get("RATE_LIMIT_ENABLED", "1") == "1"
+RATE_LIMITS = {
+    "create": (env_int("RATE_LIMIT_CREATE_PER_MIN", 10), 60),
+    "redirect": (env_int("RATE_LIMIT_REDIRECT_PER_MIN", 120), 60),
+    "analytics": (env_int("RATE_LIMIT_ANALYTICS_PER_MIN", 60), 60),
+}
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "0") == "1"
 
 REST_FRAMEWORK = {

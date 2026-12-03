@@ -46,3 +46,4 @@ class Click(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["shortlink", "clicked_at"], name="click_url_time_idx")]
+

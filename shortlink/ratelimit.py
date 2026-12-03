@@ -31,3 +31,23 @@ def client_ip(request):
                 pass
     return request.META.get("REMOTE_ADDR")
 
+def hit(scope, ip, limit, window):
+    now = _now()
+    window_id = int(now//window)
+    elapsed_fraction = ( now % window ) / window
+    current_key = f"rl:{scope}:{ip}:{window_id}"
+    previous_key = f"rl:{scope}:{ip}:{window_id - 1}"
+
+    pipe = redis_client.get_redis().pipeline(transaction=True)
+    pipe.incr(current_key)
+    pipe.expire(current_key,window*2)
+    pipe.get(previous_key)
+    count, _, previous_raw = pipe.execute()
+
+    estimate = count + int(previous_raw or 0) * (1 - elapsed_fraction)
+    return RateResult(
+        allowed=estimate<=limit,
+        limit=limit,
+        remaining=max(0, int(limit - estimate)),
+        retry_after=max(1, math.ceil(window-(now%window))),
+    )
