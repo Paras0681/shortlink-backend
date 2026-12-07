@@ -1,0 +1,46 @@
+dockerx-web: &web
+  image: shortlink-backend
+  env_file: .env
+  volumes:
+    - ./data:/app/data
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_started
+  restart: unless-stopped
+  mem_limit: 384m
+
+services:
+  migrate:
+    build: .
+    image: shortlink-backend
+    command: python manage.py migrate
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+
+  web1:
+    <<: *web
+  web2:
+    <<: *web
+  web3:
+    <<: *web
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web1
+      - web2
+      - web3
+    restart: unless-stopped
+    mem_limit: 64m
