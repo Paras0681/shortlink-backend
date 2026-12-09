@@ -3,3 +3,8 @@ djangorestframework>=3.15
 redis>=5.0
 gunicorn>=22.0
 locust>=2.20
+gunicorn
+whitenoise
+dj-database-url
+redis
+django-redis
