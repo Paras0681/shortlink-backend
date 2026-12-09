@@ -50,3 +50,6 @@ grafana_data/
 logs/
 load-test-results/
 .env
+.env
+data/
+data/

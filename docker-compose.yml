@@ -1,4 +1,4 @@
-dockerx-web: &web
+x-web: &web
   image: shortlink-backend
   env_file: .env
   volumes:
