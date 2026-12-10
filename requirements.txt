@@ -4,3 +4,4 @@ redis>=5.0
 fakeredis>=2.20
 gunicorn>=22.0
 whitenoise
+django_redis
