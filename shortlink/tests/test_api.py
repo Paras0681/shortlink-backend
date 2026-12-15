@@ -3,7 +3,7 @@ from .base import RedisTestCase
 
 class HealthTests(RedisTestCase):
     def test_health_ok(self):
-        resp = self.client.get("api//health")
+        resp = self.client.get("/api/health")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json(), {"status": "ok"})
 
