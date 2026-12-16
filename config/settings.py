@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-2akt6ds1)tyz*h9w2gwf^s^v@n9#3b2(6@yz=!azg_(xw-)9y8
 DEBUG = False
 
 ALLOWED_HOSTS = ["137.23.62.42", "localhost", "127.0.0.1"]
-
+CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
 
 # Application definition
 
@@ -50,6 +50,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "corsheaders.middleware.CorsMiddleware",
     "shortlink.middleware.InstanceHeaderMiddleware",
     "shortlink.middleware.RateLimitMiddleware",
 ]
@@ -81,11 +82,11 @@ if os.environ.get("POSTGRES_HOST"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DB", "shortener"),
-            "USER": os.environ.get("POSTGRES_USER", "shortener"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "shortener"),
-            "HOST": os.environ["POSTGRES_HOST"],
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "NAME": os.environ["POSTGRES_DB"],
+            "USER": os.environ["POSTGRES_USER"],
+            "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+            "HOST": os.environ.get("POSTGRES_HOST", "db"),
+            "PORT": "5432",
             "CONN_MAX_AGE": 60,
         }
     }
@@ -161,9 +162,9 @@ CLICK_FLUSH_BATCH = env_int("CLICK_FLUSH_BATCH", 500)
 #RATE LIMITING
 RATE_LIMIT_ENABLED = os.environ.get("RATE_LIMIT_ENABLED", "1") == "1"
 RATE_LIMITS = {
-    "create": (env_int("RATE_LIMIT_CREATE_PER_MIN", 10), 60),
-    "redirect": (env_int("RATE_LIMIT_REDIRECT_PER_MIN", 120), 60),
-    "analytics": (env_int("RATE_LIMIT_ANALYTICS_PER_MIN", 60), 60),
+    "create": (env_int("RATE_LIMIT_CREATE_PER_MIN", 200), 60),
+    "redirect": (env_int("RATE_LIMIT_REDIRECT_PER_MIN", 1000), 60),
+    "analytics": (env_int("RATE_LIMIT_ANALYTICS_PER_MIN", 100), 60),
 }
 TRUST_PROXY_HEADERS = os.environ.get("TRUST_PROXY_HEADERS", "0") == "1"
 

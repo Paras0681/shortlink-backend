@@ -10,7 +10,7 @@ class Command(BaseCommand):
     help = "Move queued click event from Redis into the database."
 
     def add_arguments(self, parser):
-        parser.add_arguments(
+        parser.add_argument(
             "--interval",
             type=int,
             default=0,

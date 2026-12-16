@@ -12,13 +12,26 @@ x-web: &web
   mem_limit: 384m
 
 services:
+  db:
+      image: postgres:16-alpine
+      env_file: .env
+      volumes:
+        - pgdata:/var/lib/postgresql/data
+      healthcheck:
+        test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+        interval: 5s
+        retries: 10
+      restart: unless-stopped
+      mem_limit: 256m
+
   migrate:
     build: .
     image: shortlink-backend
     command: python manage.py migrate
     env_file: .env
-    volumes:
-      - ./data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
 
   web1:
     <<: *web
@@ -26,6 +39,11 @@ services:
     <<: *web
   web3:
     <<: *web
+
+  worker:
+    <<: *web
+    command: python manage.py flush_clicks
+    mem_limit: 128m
 
   redis:
     image: redis:7-alpine
@@ -44,3 +62,16 @@ services:
       - web3
     restart: unless-stopped
     mem_limit: 64m
+
+  locust:
+    image: locustio/locust
+    profiles: ["loadtest"]
+    volumes:
+      - ./locustfile.py:/mnt/locust/locustfile.py:ro
+    command: -f /mnt/locust/locustfile.py --host http://nginx
+    ports:
+      - "8089:8089"
+    mem_limit: 256m
+
+volumes:
+  pgdata:
