@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-2akt6ds1)tyz*h9w2gwf^s^v@n9#3b2(6@yz=!azg_(xw-)9y8
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["137.23.62.42", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["137.23.62.42", "localhost", "127.0.0.1", "nginx"]
 CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
 
 # Application definition
