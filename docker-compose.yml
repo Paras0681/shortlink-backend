@@ -9,7 +9,7 @@ x-web: &web
     redis:
       condition: service_started
   restart: unless-stopped
-  mem_limit: 384m
+  mem_limit: 256m
 
 services:
   db:
@@ -48,7 +48,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    mem_limit: 128m
+    mem_limit: 64m
 
   nginx:
     image: nginx:1.27-alpine
