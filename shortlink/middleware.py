@@ -25,7 +25,7 @@ class InstanceHeaderMiddleware:
 
 def _scope_for(request):
     path, method = request.path, request.method
-    if path == "/health":
+    if path == "/api/health":
         return None
     if path == "/api/shortlink" and method == "POST":
         return "create"
