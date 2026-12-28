@@ -13,16 +13,17 @@ x-web: &web
 
 services:
   db:
-      image: postgres:16-alpine
-      env_file: .env
-      volumes:
-        - pgdata:/var/lib/postgresql/data
-      healthcheck:
-        test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-        interval: 5s
-        retries: 10
-      restart: unless-stopped
-      mem_limit: 256m
+    image: postgres:16-alpine
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 256m
 
   migrate:
     build: .
@@ -35,14 +36,16 @@ services:
 
   web1:
     <<: *web
+
   web2:
     <<: *web
+
   web3:
     <<: *web
 
   worker:
     <<: *web
-    command: python manage.py flush_clicks
+    command: python manage.py flush_clicks --interval 5
     mem_limit: 128m
 
   redis:
