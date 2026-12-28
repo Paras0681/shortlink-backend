@@ -23,7 +23,7 @@ class ShortenerUser(HttpUser):
             elif resp.status_code == 429:
                 resp.failure("429 rate limited")
             else:
-                resp.failure(f"unexpected {resp.status_code}")
+                resp.failure(f"unexpected {resp.status_code} url={resp.url} server={resp.headers.get('Server')} body={resp.text[:100]!r}")
 
     @task(1)
     def create(self):
@@ -41,7 +41,8 @@ class ShortenerUser(HttpUser):
             elif resp.status_code == 429:
                 resp.failure("429 rate limited")
             else:
-                resp.failure(f"unexpected {resp.status_code}")
+                resp.failure(f"unexpected {resp.status_code} url={resp.url} server={resp.headers.get('Server')} body={resp.text[:100]!r}")
+
 
     @task(2)
     def analytics(self):
@@ -55,4 +56,5 @@ class ShortenerUser(HttpUser):
             elif resp.status_code == 429:
                 resp.failure("429 rate limited")
             else:
-                resp.failure(f"unexpected {resp.status_code}")
+                resp.failure(f"unexpected {resp.status_code} url={resp.url} server={resp.headers.get('Server')} body={resp.text[:100]!r}")
+
