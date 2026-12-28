@@ -32,6 +32,7 @@ ALLOWED_HOSTS = [
     "10.0.0.65",
     "localhost",
     "127.0.0.1",
+    "nginx"
 ]
 CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
 
