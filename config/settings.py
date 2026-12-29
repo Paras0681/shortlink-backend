@@ -32,10 +32,11 @@ ALLOWED_HOSTS = [
     "10.0.0.65",
     "localhost",
     "127.0.0.1",
-    "nginx"
+    "nginx",
+    "https://shortlink-url-generator.vercel.app"
 ]
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
-
+CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "https://shortlink-url-generator.vercel.app"]
+CORS_ALLOW_CREDENTIALS = False
 # Application definition
 
 INSTALLED_APPS = [
@@ -45,18 +46,19 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'corsheaders',
     'shortlink',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "corsheaders.middleware.CorsMiddleware",
     "shortlink.middleware.InstanceHeaderMiddleware",
     "shortlink.middleware.RateLimitMiddleware",
 ]
