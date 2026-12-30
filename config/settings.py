@@ -28,7 +28,11 @@ SECRET_KEY = 'django-insecure-2akt6ds1)tyz*h9w2gwf^s^v@n9#3b2(6@yz=!azg_(xw-)9y8
 DEBUG = os.environ.get("DEBUG")
 
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
-CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 CORS_ALLOW_CREDENTIALS = (os.getenv("CORS_ALLOW_CREDENTIALS", "False").lower() == "true")
 # Application definition
 
