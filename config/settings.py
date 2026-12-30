@@ -25,18 +25,11 @@ def env_int(name, default):
 SECRET_KEY = 'django-insecure-2akt6ds1)tyz*h9w2gwf^s^v@n9#3b2(6@yz=!azg_(xw-)9y8'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = os.environ.get("DEBUG")
 
-ALLOWED_HOSTS = [
-    "137.23.62.42",
-    "10.0.0.65",
-    "localhost",
-    "127.0.0.1",
-    "nginx",
-    "https://shortlink-url-generator.vercel.app"
-]
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "https://shortlink-url-generator.vercel.app"]
-CORS_ALLOW_CREDENTIALS = False
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "").split(",")
+CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+CORS_ALLOW_CREDENTIALS = os.environ.get("CORS_ALLOW_CREDENTIALS")
 # Application definition
 
 INSTALLED_APPS = [
